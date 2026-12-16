@@ -113,6 +113,39 @@ curl -X POST "http://127.0.0.1:54321/functions/v1/ingest-delivery-order" \
 
 La respuesta incluye `net_profit_real` ya calculado por el trigger.
 
+### 2.1 Sincronización con Rappi, DiDi Food y Uber Eats
+
+La Edge Function `sync-platform-orders` consulta pedidos de cada tienda activa
+(`platform_configs` con `external_store_id`) y los envía a `ingest-delivery-order`.
+Una plataforma se omite si no tiene credenciales. Variables de entorno (secretos
+de la función, no en el código):
+
+```bash
+supabase secrets set RAPPI_CLIENT_ID=... RAPPI_CLIENT_SECRET=...
+supabase secrets set DIDI_CLIENT_ID=...  DIDI_CLIENT_SECRET=...
+supabase secrets set UBER_EATS_CLIENT_ID=... UBER_EATS_CLIENT_SECRET=...
+supabase functions deploy sync-platform-orders
+```
+
+> Pendiente: los endpoints y el mapeo de campos de cada plataforma se confirman
+> con su documentación de socio (`adapters.ts`). Hasta entonces, la función
+> reporta esas plataformas como `skipped`.
+
+### 2.2 Repartidores propios (sin comisión de plataforma)
+
+El restaurante da de alta choferes con nombre y teléfono (pestaña **Repartidores**)
+y envía pedidos a reparto. Cada chofer tiene un enlace con su token
+(`?driver=<token>`, botón de copiar) y lo usa para aceptar entregas y marcarlas
+como recogidas y entregadas, sin cuenta. Las funciones RPC `driver_deliveries`,
+`driver_accept_delivery` y `driver_update_delivery` validan el token en el servidor.
+
+> Pendiente: el envío de enlaces al chofer se hace manualmente (copiar y pegar).
+
+Zonas de envío: la pestaña **Zonas** guarda la ubicación del restaurante y las zonas
+por kilómetros con su costo. Al crear un reparto se captura la ubicación del cliente
+(latitud, longitud); el trigger `tg_deliveries_quote` calcula la distancia con
+Haversine, asigna el costo de la zona y rechaza entregas fuera de zona.
+
 ### 3. App Flutter
 
 ```bash

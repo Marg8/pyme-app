@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/config/env.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/login_screen.dart';
+import 'features/delivery/driver_screen.dart';
 import 'features/home/home_shell.dart';
 
 Future<void> main() async {
@@ -29,9 +30,14 @@ class DeliveryProfitApp extends ConsumerWidget {
       theme: AppTheme.light(themePreset),
       darkTheme: AppTheme.dark(themePreset),
       themeMode: themeMode,
-      home: const _AuthGate(),
+      home: _driverToken() != null
+          ? DriverScreen(token: _driverToken()!)
+          : const _AuthGate(),
     );
   }
+
+  /// Enlace del repartidor: ?driver=TOKEN. No requiere login.
+  String? _driverToken() => Uri.base.queryParameters['driver'];
 }
 
 /// Muestra login o el shell principal según el estado de sesión.

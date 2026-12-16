@@ -5,6 +5,7 @@ import '../dashboard/presentation/dashboard_screen.dart';
 import '../menu/menu_screen.dart';
 import '../settings/platform_config_screen.dart';
 import '../accounting/accounting_screen.dart';
+import '../delivery/delivery_screen.dart';
 
 /// Shell responsive: NavigationRail en pantallas anchas (web/desktop)
 /// y NavigationBar inferior en móvil.
@@ -34,6 +35,11 @@ class _HomeShellState extends State<HomeShell> {
       selected: Icons.restaurant_menu,
       label: 'Menú'
     ),
+    (
+      icon: Icons.delivery_dining_outlined,
+      selected: Icons.delivery_dining,
+      label: 'Repartidores'
+    ),
     (icon: Icons.tune_outlined, selected: Icons.tune, label: 'Configuración'),
   ];
 
@@ -41,6 +47,7 @@ class _HomeShellState extends State<HomeShell> {
     DashboardScreen(),
     AccountingScreen(),
     MenuScreen(),
+    DeliveryScreen(),
     PlatformConfigScreen(),
   ];
 

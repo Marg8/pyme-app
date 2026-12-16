@@ -1,0 +1,172 @@
+ANÁLISIS DE MERCADO - DeliveryProfit
+Software de utilidad neta real y finanzas para restaurantes PyME en México
+Fecha: 15 de diciembre de 2026
+
+Nota: las cifras de precios provienen de fuentes publicadas (El Universal, Restaurant Codex,
+TableMagic, Fooderise, PitchBook, Tracxn). Donde no pude verificar un dato, se marca como
+"no verificado". Las estimaciones de inversión y de probabilidad son supuestos propios,
+no datos de mercado.
+
+
+1. RESUMEN EJECUTIVO
+
+DeliveryProfit calcula la utilidad neta real de cada pedido de DiDi Food, Rappi y Uber Eats,
+descontando comisiones, promociones, reembolsos y costo de insumos. Ningún competidor
+revisado combina en un solo producto:
+  - cálculo de utilidad por pedido de apps de delivery,
+  - costo de receta por platillo,
+  - conciliación contra liquidaciones de las plataformas,
+  - y precios accesibles para una PyME mexicana.
+
+Ese es el hueco principal. El riesgo principal es que la competencia establecida agregue
+esa función, o que las plataformas den reportes nativos suficientes.
+
+
+2. TAMAÑO Y CONTEXTO
+
+- Las plataformas de delivery (DiDi Food, Rappi, Uber Eats) concentran buena parte de las
+  ventas a domicilio de restaurantes en México, lo que crea la necesidad de medir comisiones
+  reales. (Cifra de participación de mercado: no verificada.)
+- Los restaurantes operan con márgenes netos bajos; el análisis de costo de alimentos (food cost)
+  es una práctica establecida en la industria. Una fuente consultada indica que el margen neto
+  típico ronda 3-5 %.
+- La adopción de software en restaurantes pequeños es alta en punto de venta, pero baja en
+  análisis financiero. Muchos usan hojas de cálculo.
+
+
+3. COMPETENCIA
+
+3.1 Punto de venta (POS) con reportes básicos
+Precios en México según El Universal (dic. 2026), antes de IVA cuando aplica:
+  - Loyverse: gratis. Pantalla de cocina incluida. Historial de ventas de 31 días en plan gratis.
+    No menciona CFDI para México. Fundada: no verificado.
+  - Mercado Pago (POS): $950 al año, facturas ilimitadas.
+  - Pulpos: desde $129 + IVA al mes.
+  - eleventa: desde $1,548 al año.
+  - Alegra POS Restobar: $599 + IVA al mes. Alegra fundada: no verificado.
+  - Poster Mini: $6,890.40 al año.
+  - SICAR Restaurantes: $4,940 licencia + $499 al mes.
+  - Soft Restaurant Lite: $639 por sucursal al mes + IVA. Empresa mexicana, fundada: no verificado.
+
+Ninguno de estos calcula utilidad neta real por pedido de delivery. Son sistemas de venta y
+facturación, no de rentabilidad.
+
+3.2 Facturación y contabilidad
+  - Alegra Facturación Inicial: $249 MXN + IVA al mes, CFDI ilimitado.
+  - Fudo: facturación electrónica $200 MXN al mes como módulo aparte.
+  - CONTPAQi Vende: facturación y cobranza, no caja.
+  - Aspel: facturas ilimitadas según el mismo ranking.
+
+3.3 Costo de receta e inventario (food cost)
+  - MarketMan: desde $199 USD por sucursal al mes. Enfocado en facturas de compra y escaneo con IA.
+    Fundada: no verificado.
+  - Apicbase: precio a cotizar. Fundada en 2014. Ha levantado unos $11.5 M (PitchBook).
+    Enfocada en recetas y cadenas multisucursal.
+  - Restaurant365: contabilidad y back office para restaurantes. Fundada en 2011, unicornio
+    desde 2023, unos $283 M levantados (Tracxn). Orientada a cadenas medianas y grandes en EE. UU.
+
+Estos cubren el costo de alimentos, pero no el canal de delivery ni la conciliación de comisiones.
+Su precio y su enfoque (cadenas, EE. UU.) los sacan del mercado PyME mexicano.
+
+3.4 Agregadores de delivery
+  - Otter: suscripción desde $19 USD/mes (plan Starter), planes Main de $49 USD/mes, pantallas de
+    cocina de $29 USD por pantalla, y comisiones de 1.5-3.19 % + $0.15 por pedido en pedidos directos.
+    Enfocado en plataformas de EE. UU. y Europa; cobertura en México no verificada.
+  - Deliverect: cotización personalizada. Cobertura amplia en Europa; México no verificado.
+
+Los agregadores centralizan pedidos, pero no calculan utilidad neta real por platillo. Son
+complemento potencial, no competencia directa.
+
+3.5 Resumen comparativo
+
+  Producto              Precio típico PyME MX    Utilidad neta por pedido   Delivery    Fundada
+  DeliveryProfit        (por definir)            Sí (núcleo)                Sí          -
+  Loyverse              Gratis                   No                         Parcial     no verif.
+  Alegra POS/Factura    $249-599 MXN/mes         No                         No          no verif.
+  Soft Restaurant       $639/sucursal/mes        No                         Parcial     no verif.
+  MarketMan             ~$199 USD/mes            Parcial (costo)            No          no verif.
+  Apicbase              Cotización               Parcial (costo)            No          2014
+  Restaurant365         Cotización (alto)        Parcial (contable)         No          2011
+  Otter                 ~$19-49 USD/mes + comis. No                         Sí          no verif.
+
+  "Parcial" significa que cubre costo o contabilidad, pero no el margen por pedido de delivery.
+
+
+4. ANTECEDENTES DE LOS COMPETIDORES
+
+Los tiempos en el mercado de los más relevantes:
+  - Restaurant365: 15 años (fundada 2011).
+  - Apicbase: 12 años (fundada 2014).
+  - Otros (Loyverse, Alegra, Soft Restaurant, MarketMan, Otter): fundación no verificada en
+    las fuentes consultadas. Revisar sus sitios antes de presentar a inversionistas.
+
+
+5. QUÉ NECESITAS PARA ENTRAR AL MERCADO
+
+Producto
+  - Terminar la conexión con DiDi, Rappi y Uber Eats (credenciales de socio, pendientes).
+  - Un proceso de alta de restaurante y sucursal sin asistencia técnica.
+  - Carga de costo de receta más sencilla que en otras herramientas.
+  - Reporte de conciliación: pago real de la plataforma contra el pago estimado.
+  - Facturación CFDI, o integración con un proveedor que la tenga. Es casi obligatoria en México.
+
+Comercial
+  - Precio mensual claro para PyME, por ejemplo entre $299 y $599 MXN al mes. Es un supuesto
+    a validar con clientes reales.
+  - Piloto gratuito con 10-20 restaurantes para medir retención.
+  - Canal de venta: asociaciones de restaurantes, consultores y agregadores de delivery.
+
+Legal y operativo
+  - Aviso de privacidad y cumplimiento de la LFPDPPP.
+  - Términos de uso y acuerdos con las plataformas, que suelen limitar el uso de sus datos.
+  - Soporte en español con atención rápida.
+
+
+6. INVERSIÓN ESTIMADA (SUPUESTOS)
+
+Estos montos son estimaciones propias, no cotizaciones.
+
+  Fase                         Rango bajo         Rango alto
+  Desarrollo y cierre de MVP   $0 (tiempo propio) $150,000 MXN
+  Infraestructura (Supabase,
+    hosting, dominio) al año    $10,000 MXN        $40,000 MXN
+  Cuentas de desarrollador
+    y cumplimiento legal        $10,000 MXN        $60,000 MXN
+  Ventas y piloto (6 meses)    $30,000 MXN        $150,000 MXN
+  Total primer año             ~$50,000 MXN      ~$400,000 MXN
+
+El rango bajo asume que haces el desarrollo tú. El alto incluye contratar desarrollo y un
+equipo comercial pequeño.
+
+
+7. RIESGOS PRINCIPALES
+
+  - Dependencia de APIs de DiDi, Rappi y Uber Eats: pueden cambiar condiciones o negar acceso.
+    Riesgo alto.
+  - Competencia con mayor recursos: Restaurant365, Apicbase o un POS grande pueden agregar
+    la función. Riesgo medio.
+  - Adopción lenta por parte de PyMEs que no usan software financiero. Riesgo alto.
+  - Cumplimiento fiscal (CFDI) y de datos personales. Riesgo medio.
+  - Retención: si el sistema no reduce el trabajo manual, el cliente se va. Riesgo medio.
+
+
+8. POSIBILIDADES DE ÉXITO (ESTIMACIÓN CUALITATIVA)
+
+  - Escenario favorable (producto con conexión a las 3 plataformas, CFDI, piloto con
+    retención alta): posibilidad razonable de ganar clientes en un nicho regional.
+  - Escenario probable (producto que funciona pero crece despacio por falta de canal):
+    sostenible con pocos clientes, sin escala.
+  - Escenario adverso (APIs cerradas o competencia que copie la función): el proyecto
+    no escala.
+
+Estimación subjetiva: la probabilidad de llegar a un negocio sostenible en el primer
+año es baja-media. Mejora mucho si se valida con 10-20 restaurantes antes de invertir
+fuerte.
+
+
+9. SIGUIENTE PASO RECOMENDADO
+
+  1. Entrevistar 15-20 restaurantes PyME: cuánto pagan hoy por software y qué les duele.
+  2. Obtener credenciales de DiDi, Rappi y Uber Eats (la conexión es el diferenciador).
+  3. Piloto gratuito con 5-10 restaurantes durante 60-90 días.
+  4. Decidir inversión según retención y disposición a pagar.
