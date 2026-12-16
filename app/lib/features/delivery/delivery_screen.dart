@@ -9,6 +9,7 @@ import '../../core/widgets/app_page_header.dart';
 import '../../core/widgets/app_state_panel.dart';
 import '../dashboard/providers/dashboard_providers.dart';
 import '../menu/menu_screen.dart';
+import 'delivery_zones_tab.dart';
 
 final driversProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>(
   (ref) async {
@@ -104,8 +105,11 @@ class DeliveryScreen extends ConsumerWidget {
             Tab(text: 'Zonas'),
           ]),
           const Expanded(
-            child: TabBarView(
-                children: [_DriversTab(), _DeliveriesTab(), _ZonesTab()]),
+            child: TabBarView(children: [
+              _DriversTab(),
+              _DeliveriesTab(),
+              DeliveryZonesTab()
+            ]),
           ),
         ],
       ),
@@ -369,7 +373,7 @@ class _DeliveriesTab extends ConsumerWidget {
     );
     if (orderId == null || !context.mounted) return;
 
-    final coords = await _askCustomerCoords(context);
+    final coords = await pickCustomerLocation(context, ref);
     if (coords == null) return;
 
     try {
@@ -386,279 +390,5 @@ class _DeliveriesTab extends ConsumerWidget {
     }
     ref.invalidate(deliveriesProvider);
     ref.invalidate(ordersWithoutDeliveryProvider);
-  }
-
-  Future<(double, double)?> _askCustomerCoords(BuildContext context) async {
-    final ctrl = TextEditingController();
-    final formKey = GlobalKey<FormState>();
-    final text = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Ubicación del cliente'),
-        content: Form(
-          key: formKey,
-          child: TextFormField(
-            controller: ctrl,
-            decoration: const InputDecoration(
-              labelText: 'Latitud, longitud',
-              hintText: '19.4326, -99.1332',
-              helperText: 'Copia las coordenadas desde Google Maps',
-            ),
-            validator: (v) =>
-                _parseCoords(v) == null ? 'Formato inválido' : null,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () {
-              if (formKey.currentState!.validate()) {
-                Navigator.pop(ctx, ctrl.text);
-              }
-            },
-            child: const Text('Calcular envío'),
-          ),
-        ],
-      ),
-    );
-    return text == null ? null : _parseCoords(text);
-  }
-}
-
-(double, double)? _parseCoords(String? raw) {
-  final parts = (raw ?? '').split(',');
-  if (parts.length != 2) return null;
-  final lat = double.tryParse(parts[0].trim());
-  final lng = double.tryParse(parts[1].trim());
-  if (lat == null || lng == null) return null;
-  if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
-  return (lat, lng);
-}
-
-class _ZonesTab extends ConsumerWidget {
-  const _ZonesTab();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final branch = ref.watch(primaryBranchProvider);
-    final zones = ref.watch(deliveryZonesProvider);
-
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _addZone(context, ref),
-        icon: const Icon(Icons.add),
-        label: const Text('Nueva zona'),
-      ),
-      body: branch.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => const AppStatePanel(
-          icon: Icons.cloud_off_outlined,
-          title: 'No pudimos cargar las zonas',
-          message: 'Revisa tu conexión e inténtalo nuevamente.',
-          isError: true,
-        ),
-        data: (b) {
-          if (b == null) {
-            return const AppStatePanel(
-              icon: Icons.storefront_outlined,
-              title: 'Sin sucursal',
-              message: 'Crea una sucursal antes de definir zonas de reparto.',
-            );
-          }
-          final hasLocation = b['latitude'] != null && b['longitude'] != null;
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
-            children: [
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.place_outlined),
-                  title: const Text('Ubicación del restaurante',
-                      style: TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: Text(hasLocation
-                      ? '${b['latitude']}, ${b['longitude']}'
-                      : 'Sin ubicación: las zonas no se pueden calcular'),
-                  trailing: TextButton(
-                    onPressed: () => _editLocation(context, ref, b),
-                    child: const Text('Editar'),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              zones.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (_, __) => const Text('No pudimos cargar las zonas'),
-                data: (list) => list.isEmpty
-                    ? const Padding(
-                        padding: EdgeInsets.all(24),
-                        child: Text(
-                          'Define zonas por kilómetros, por ejemplo 0-3 km con costo de \$25.',
-                          textAlign: TextAlign.center,
-                        ),
-                      )
-                    : Column(
-                        children: [
-                          for (final z in list)
-                            Card(
-                              child: ListTile(
-                                leading: const Icon(Icons.route_outlined),
-                                title: Text(
-                                    '${z['min_km']} – ${z['max_km']} km',
-                                    style: const TextStyle(
-                                        fontWeight: FontWeight.w600)),
-                                subtitle: Text(
-                                    'Costo de envío ${Fmt.money((z['cost'] as num).toDouble())}'),
-                                trailing: IconButton(
-                                  tooltip: 'Eliminar zona',
-                                  icon: const Icon(Icons.delete_outline),
-                                  onPressed: () => _deleteZone(
-                                      context, ref, z['id'] as String),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-
-  Future<void> _editLocation(
-      BuildContext context, WidgetRef ref, Map<String, dynamic> b) async {
-    final ctrl = TextEditingController(
-      text: b['latitude'] != null ? '${b['latitude']}, ${b['longitude']}' : '',
-    );
-    final formKey = GlobalKey<FormState>();
-    final saved = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Ubicación del restaurante'),
-        content: Form(
-          key: formKey,
-          child: TextFormField(
-            controller: ctrl,
-            decoration: const InputDecoration(
-              labelText: 'Latitud, longitud',
-              helperText: 'Desde Google Maps: clic derecho en tu local',
-            ),
-            validator: (v) =>
-                _parseCoords(v) == null ? 'Formato inválido' : null,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () {
-              if (formKey.currentState!.validate()) {
-                Navigator.pop(ctx, ctrl.text);
-              }
-            },
-            child: const Text('Guardar'),
-          ),
-        ],
-      ),
-    );
-    final coords = _parseCoords(saved);
-    if (coords == null) return;
-
-    await ref.read(supabaseClientProvider).from('branches').update(
-        {'latitude': coords.$1, 'longitude': coords.$2}).eq('id', b['id']);
-    ref.invalidate(primaryBranchProvider);
-  }
-
-  Future<void> _addZone(BuildContext context, WidgetRef ref) async {
-    final minCtrl = TextEditingController(text: '0');
-    final maxCtrl = TextEditingController();
-    final costCtrl = TextEditingController();
-    final formKey = GlobalKey<FormState>();
-    final branch = await ref.read(primaryBranchProvider.future);
-    if (branch == null || !context.mounted) return;
-
-    String? numberOr(String? v) =>
-        double.tryParse((v ?? '').trim()) == null ? 'Número inválido' : null;
-
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Nueva zona de reparto'),
-        content: Form(
-          key: formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextFormField(
-                controller: minCtrl,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Desde (km)'),
-                validator: numberOr,
-              ),
-              TextFormField(
-                controller: maxCtrl,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Hasta (km)'),
-                validator: numberOr,
-              ),
-              TextFormField(
-                controller: costCtrl,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Costo de envío'),
-                validator: numberOr,
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () {
-              if (formKey.currentState!.validate()) Navigator.pop(ctx, true);
-            },
-            child: const Text('Guardar'),
-          ),
-        ],
-      ),
-    );
-    if (saved != true) return;
-
-    try {
-      await ref.read(supabaseClientProvider).from('delivery_zones').insert({
-        'branch_id': branch['id'],
-        'min_km': double.parse(minCtrl.text.trim()),
-        'max_km': double.parse(maxCtrl.text.trim()),
-        'cost': double.parse(costCtrl.text.trim()),
-      });
-      ref.invalidate(deliveryZonesProvider);
-    } on PostgrestException catch (e) {
-      if (!context.mounted) return;
-      final msg = e.code == '23514'
-          ? 'Hasta debe ser mayor que Desde'
-          : 'Ya existe una zona que empieza en ese kilómetro';
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
-    }
-  }
-
-  Future<void> _deleteZone(
-      BuildContext context, WidgetRef ref, String id) async {
-    await ref
-        .read(supabaseClientProvider)
-        .from('delivery_zones')
-        .delete()
-        .eq('id', id);
-    ref.invalidate(deliveryZonesProvider);
   }
 }
